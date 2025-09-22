@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Ajedrez 3D para A-Frame — Solo Peones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <style>body{margin:0;font-family:Arial,Helvetica,sans-serif}</style>
+</head>
+<body>
+  <a-scene background="color: #87CEEB">
+    
+    <a-entity id="cameraRig" position="0 3.5 6">
+      <a-entity camera look-controls wasd-controls>
+        <a-cursor fuse="false" rayOrigin="mouse"></a-cursor>
+      </a-entity>
+    </a-entity>
+
+   
+    <a-entity light="type: ambient; intensity: 0.6"></a-entity>
+    <a-entity light="type: directional; intensity: 0.8" position="0 10 6" rotation="-45 0 0"></a-entity>
+
+    
+    <a-plane rotation="-90 0 0" width="40" height="40" position="0 -0.01 0" material="color:#222; metalness:0.1; roughness:1"></a-plane>
+
+    
+    <a-entity id="board" position="0 0 0"></a-entity>
+
+   
+    <a-entity position="0 5 0">
+      <a-text value="Ajedrez 3D - Peones" align="center" position="0 0 0"></a-text>
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    (function(){
+      const board = document.getElementById('board');
+      const squareSize = 1; 
+      const squareHeight = 0.02; 
+      const lightColor = '#f0d9b5';
+      const darkColor = '#b58863';
+
+      
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const square = document.createElement('a-box');
+          const x = (col - 3.5) * squareSize;
+          const z = (3.5 - row) * squareSize;
+          const isDark = (row + col) % 2 === 1;
+          square.setAttribute('width', squareSize);
+          square.setAttribute('depth', squareSize);
+          square.setAttribute('height', squareHeight);
+          square.setAttribute('position', `${x} ${squareHeight/2} ${z}`);
+          square.setAttribute('material', `color:${isDark?darkColor:lightColor}; metalness:0.1; roughness:2.0`);
+          board.appendChild(square);
+        }
+      }
+
+    
+      function createPawn(color) {
+        const pawn = document.createElement('a-entity');
+        // cuerpo
+        const body = document.createElement('a-cylinder');
+        body.setAttribute('radius', 0.18);
+        body.setAttribute('height', 0.6);
+        body.setAttribute('position', `0 ${0.6/2} 0`);
+        body.setAttribute('segments-radial', 20);
+        body.setAttribute('material', `color:${color}; metalness:0.2; roughness:0.6`);
+        pawn.appendChild(body);
+
+        // cuello (toro pequeño)
+        const neck = document.createElement('a-torus');
+        neck.setAttribute('radius', 0.12);
+        neck.setAttribute('radius-tubular', 0.03);
+        neck.setAttribute('rotation', '90 0 0');
+        neck.setAttribute('position', `0 ${0.6 + 0.05} 0`);
+        neck.setAttribute('material', `color:${color}; metalness:0.1; roughness:0.7`);
+        pawn.appendChild(neck);
+
+        // cabeza
+        const head = document.createElement('a-sphere');
+        head.setAttribute('radius', 0.18);
+        head.setAttribute('position', `0 ${0.6 + 0.18*0.9} 0`);
+        head.setAttribute('material', `color:${color}; metalness:0.15; roughness:0.6`);
+        pawn.appendChild(head);
+
+        return pawn;
+      }
+
+      // Colocar solamente peones: blancas en la fila 6 (índice), negras en la fila 1
+      function placePawns() {
+        const whiteColor = '#ffffff';
+        const blackColor = '#111111';
+        const whiteRow = 6;
+        const blackRow = 1;
+
+        for (let col=0; col<8; col++) {
+          // peón blanco
+          const wp = createPawn(whiteColor);
+          const x1 = (col - 3.5) * squareSize;
+          const z1 = (3.5 - whiteRow) * squareSize;
+          wp.setAttribute('position', `${x1} ${squareHeight/2} ${z1}`);
+          board.appendChild(wp);
+
+          // peón negro
+          const bp = createPawn(blackColor);
+          const x2 = (col - 3.5) * squareSize;
+          const z2 = (3.5 - blackRow) * squareSize;
+          bp.setAttribute('position', `${x2} ${squareHeight/2} ${z2}`);
+          board.appendChild(bp);
+        }
+      }
+
+      placePawns();
+
+    })();
+  </script>
+</body>
+</html>
